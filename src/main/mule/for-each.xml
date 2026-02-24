@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="2e4df85e-8d43-47b4-b408-9742fa622f9d" >
+		<http:listener-connection host="0.0.0.0" port="8083" />
+	</http:listener-config>
+	<flow name="for-eachFlow" doc:id="842f3341-92ff-4dc0-b9ef-6564938e7bb9" >
+		<http:listener doc:name="Listener" doc:id="8c554ee2-803e-4701-96ea-aae09b457a76" config-ref="HTTP_Listener_config" path="/forEach"/>
+		<logger level="INFO" doc:name='START Log' doc:id="a20870f4-8706-4a88-a70c-cc0147790d31" message='#["START Log"]'/>
+		<ee:transform doc:name="Transform Message" doc:id="81c22f7e-ca91-4e12-a71e-e926c45d2fd5" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="values" ><![CDATA[[]]]></ee:set-variable>
+				<ee:set-variable variableName="inputPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+[2,4,"sri","5",6]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<foreach doc:name="For Each" doc:id="04c0ac28-0ce7-4fc8-98fc-f6f5003ff5d3" collection="#[vars.inputPayload]">
+			<try doc:name="Try" doc:id="7f0ce243-4fe9-442e-8add-986106b5928d" >
+				<set-payload value="#[payload * 10]" doc:name="payload * 10" doc:id="d7a6530e-3051-48ab-a2f7-4d31330e20ca" />
+				<error-handler >
+					<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="d17ce5ee-c598-4d7a-b4d1-c4a63a2387b5" type="ANY">
+						<logger level="INFO" doc:name="Logger -Msg" doc:id="6b0f92e9-b7ba-431e-bf63-e656baff784b" message='#["continue"]'/>
+					</on-error-continue>
+				</error-handler>
+			</try>
+			<ee:transform doc:name="Var values" doc:id="82391b59-aac6-40c8-b25b-95494ac92d71" >
+				<ee:message >
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="values" ><![CDATA[%dw 2.0
+output applications/json
+---
+vars.values + vars.set]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</foreach>
+		<logger level="INFO" doc:name="END Log" doc:id="69ef6d0f-bb68-46cb-a861-17b7b4ad8187" message='END Log : #[vars.values]'/>
+	</flow>
+</mule>
